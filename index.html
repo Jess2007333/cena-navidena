@@ -88,6 +88,9 @@ select{background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),
 .fa .btn{border-color:var(--onacc)}
 .st{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;font-weight:650;font-size:16px;flex:1;border:1.5px solid transparent}
 .st.no{background:var(--bg);border-color:var(--ln);color:var(--tx)}
+.exb{display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:600;padding:0 14px 0 10px;border:1.5px dashed var(--ln);background:var(--bg);border-radius:12px}.exb svg{width:20px;height:20px}
+.ings{list-style:none;margin:0;padding:0}.ings li{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--soft)}.ings li>:last-child{font-weight:700;text-align:right}
+.pasos{margin:0;padding-left:26px;display:grid;gap:10px}.pasos li::marker{font-weight:700}
 .note{border-radius:16px;padding:14px 16px;display:flex;gap:12px;font-size:16px}.note svg{margin-top:1px}
 .bar{height:16px;border-radius:99px;background:var(--bg);border:1.5px solid var(--ln);overflow:hidden}.bar i{display:block;height:100%;background:var(--pri)}
 .empty{text-align:center;padding:28px 16px;color:var(--mut)}
@@ -179,28 +182,99 @@ const P = {
   heart:'M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 9 2.3c0 6.2-9 11.7-9 11.7z', search:'M20.5 20.5L16 16M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0z', alert:'M12 9v5M12 17.5h.01M10.3 3.9L2 18.5A2 2 0 0 0 3.7 21.5h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
   edit:'M4 20h4L19.5 8.5l-4-4L4 16zM13 7l4 4', hosp:'M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16M2 21h20M12 7v6M9 10h6M10 21v-4h4v4', cash:'M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 9.5h.01M18 14.5h.01',
   down:'M12 3v12m-4.5-4.5L12 15l4.5-4.5M4 18v3h16v-3', up:'M12 15V3M7.5 7.5L12 3l4.5 4.5M4 18v3h16v-3', copy:'M9 9h11v12H9zM5 15H4V3h11v2', send:'M21 3L3 10.5l7 3 3 7z', print:'M7 9V3h10v6M7 18H3V9h18v9h-4M7 14h10v7H7z', trash:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',
+  book:'M12 6c-2-1.500-5-2-9-2v14c4 0 7 .500 9 2 2-1.500 5-2 9-2V4c-4 0-7 .500-9 2zM12 6v14',
   meat:'M6 3v6a3 3 0 0 0 6 0V3M9 3v18M18 3c-2.500 2-3 5-3 9h3v9', fire:'M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3.500 2-4.500 0 2 1 3 2 3 1.500-2 .500-6 2-9.500z', box:'M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9', cup:'M6 4h12l-1.500 17h-9zM6.500 9h11', dots:'M5 12h.01M12 12h.01M19 12h.01', chev:'M6 9l6 6 6-6', bell:'M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4', cal:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4', x:'M6 6l12 12M18 6L6 18'
 };
 const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k]}"/></svg>`;
 
 /* ===================== Datos ===================== */
+/* ===================== Guías de cocina (cantidades para 10 platos) =====================
+   Unidades: g, ml, und, cda, cdta, diente. x = palabras que la reconocen; pr/co = minutos de preparación y cocción;
+   cap = platos por tanda; frio = se sirve frío; ant = se hace un día antes */
+const R = (n, x, pr, co, cap, ing, pasos, tip, o = {}) => ({ n, x, pr, co, cap, ing: ing.split(';').map(s => { const [a, q, u] = s.split('|'); return [a.trim(), +q, u]; }), pasos, tip, ...o });
+const PERNIL = 'Pernil de cerdo sin hueso|2500|g;Ajo|12|diente;Cebolla cabezona|2|und;Naranja|4|und;Cerveza|330|ml;Mostaza|3|cda;Color o achiote|1|cda;Comino|2|cdta;Pimienta|1|cdta;Sal|2|cda;Aceite|3|cda';
+const REC = {
+  pernilr: R('Pernil relleno', /pernil.*rellen/, 40, 180, 40, PERNIL + ';Tocineta|200|g;Zanahoria|2|und;Pimentón|1|und;Ciruelas pasas|150|g;Aceitunas|100|g', [
+    'La noche antes, licúa ajo, cebolla, jugo de naranja, mostaza, color, comino, pimienta y sal.', 'Abre el pernil, chúzalo y báñalo por dentro y por fuera con el adobo. Déjalo tapado en la nevera.', 'Rellena con tocineta, zanahoria y pimentón en tiras, ciruelas y aceitunas. Enrolla y amarra con pita de cocina.',
+    'Ponlo en la bandeja con la cerveza, tápalo con aluminio y hornea a 170 °C durante 2 horas y media.', 'Destápalo, báñalo con su jugo y hornea 30 minutos más para que dore.', 'Déjalo reposar 15 minutos antes de tajar. Cuela el jugo y úsalo de salsa.'],
+    'Está listo a 74 °C en el centro. Ese tiempo es para piezas de 2,5 a 3 kg: si la tuya es más grande, calcula 30 minutos más por cada libra extra.'),
+  pernil: R('Pernil de cerdo al horno', /pernil|pierna de cerdo/, 20, 180, 40, PERNIL, [
+    'La noche antes, licúa ajo, cebolla, jugo de naranja, mostaza, color, comino, pimienta y sal.', 'Chuza el pernil, báñalo con el adobo y déjalo tapado en la nevera.', 'Ponlo en la bandeja con la cerveza, tápalo con aluminio y hornea a 170 °C durante 2 horas y media.', 'Destápalo, báñalo con su jugo y hornea 30 minutos más para que dore.', 'Déjalo reposar 15 minutos antes de tajar.'],
+    'Está listo a 71 °C en el centro. Ese tiempo es para piezas de 2,5 a 3 kg: si la tuya es más grande, calcula 30 minutos más por cada libra extra.'),
+  lomo: R('Lomo de cerdo en salsa de ciruelas', /lomo|cerdo en salsa|cerdo.*ciruela/, 25, 75, 20, 'Lomo de cerdo|1800|g;Ciruelas pasas|250|g;Vino tinto|250|ml;Caldo|500|ml;Panela o azúcar|3|cda;Ajo|8|diente;Cebolla cabezona|2|und;Mostaza|2|cda;Fécula de maíz|1|cda;Pimienta|1|cdta;Sal|1|cda;Aceite|3|cda', [
+    'Adoba el lomo con ajo machacado, mostaza, sal y pimienta. Mejor desde la noche antes.', 'Séllalo en aceite caliente hasta que dore por todos los lados.', 'Hornea a 180 °C unos 50 minutos, o en olla tapada a fuego bajo con el caldo.', 'Para la salsa, sofríe la cebolla, agrega vino, ciruelas, panela y el jugo de la carne. Cocina 20 minutos.', 'Espesa con la fécula disuelta en agua fría.', 'Deja reposar el lomo 10 minutos, taja y baña con la salsa.'], 'Está listo a 65 °C en el centro. Si se pasa, queda seco.'),
+  pollor: R('Pollo relleno', /pollo.*rellen/, 60, 120, 20, 'Pollo entero deshuesado|2|und;Carne molida de cerdo|500|g;Carne molida de res|300|g;Jamón|200|g;Zanahoria|2|und;Arveja|150|g;Huevos|3|und;Pan rallado|100|g;Ajo|8|diente;Cebolla cabezona|2|und;Mostaza|2|cda;Mantequilla|60|g;Pimienta|1|cdta;Sal|1.5|cda', [
+    'Pide el pollo ya deshuesado. Adóbalo con ajo, mostaza, sal y pimienta desde la noche antes.', 'Mezcla las carnes molidas con jamón, zanahoria en cubos, arveja, cebolla, huevos y pan rallado.', 'Rellena sin apretar mucho y cose o cierra con palillos.', 'Unta mantequilla, tapa con aluminio y hornea a 180 °C durante 1 hora y media.', 'Destapa y hornea 30 minutos más para dorar.', 'Reposa 15 minutos y taja.'], 'El centro del relleno debe llegar a 74 °C y no puede quedar rosado. Rellénalo justo antes de hornear.'),
+  pechuga: R('Pechuga rellena', /pechuga/, 35, 35, 15, 'Pechuga de pollo|2000|g;Jamón|250|g;Queso mozzarella|300|g;Espinaca|200|g;Ajo|6|diente;Mostaza|2|cda;Pimienta|1|cdta;Sal|1|cda;Aceite|3|cda', [
+    'Abre las pechugas como un libro y adóbalas con ajo, mostaza, sal y pimienta.', 'Rellena con jamón, queso y espinaca. Enrolla y cierra con palillos.', 'Dóralas en aceite caliente 3 minutos por lado.', 'Termina en el horno a 190 °C durante 25 minutos.', 'Reposa 5 minutos, quita los palillos y taja.'], 'Está lista a 74 °C, cuando el jugo sale claro.'),
+  arrozpollo: R('Arroz con pollo', /arroz.*pollo/, 30, 50, 20, 'Arroz|900|g;Pechuga de pollo|1500|g;Zanahoria|3|und;Arveja|200|g;Habichuela|200|g;Pimentón|2|und;Cebolla cabezona|2|und;Ajo|6|diente;Color o achiote|1|cda;Salsa de tomate|4|cda;Sal|1.5|cda;Aceite|4|cda', [
+    'Cocina la pechuga con sal y ajo 25 minutos. Desmecha y guarda el caldo.', 'Sofríe cebolla, pimentón y ajo. Agrega el arroz y el color.', 'Pon el doble de caldo que de arroz y las verduras picadas.', 'Cuando seque, tapa y baja el fuego 20 minutos.', 'Mezcla el pollo y la salsa de tomate al final.'], 'Pica las verduras el día antes y guárdalas tapadas en la nevera.'),
+  arrozcoco: R('Arroz con coco', /arroz.*coco/, 20, 50, 20, 'Arroz|800|g;Leche de coco|800|ml;Uvas pasas|100|g;Panela o azúcar|3|cda;Sal|2|cdta', [
+    'Pon la mitad de la leche de coco a fuego medio y revuelve hasta que seque y dore: ese es el titoté (unos 20 minutos).', 'Agrega la panela y deja que se derrita.', 'Echa el arroz, las pasas y la sal. Revuelve 2 minutos.', 'Agrega el resto de la leche de coco y agua hasta completar el doble de líquido que de arroz.', 'Cuando seque, tapa y baja el fuego 20 minutos.'], 'Si usas coco natural, 2 cocos grandes dan más o menos esa leche.'),
+  arrozblanco: R('Arroz blanco', /arroz blanco|arroz$/, 5, 25, 25, 'Arroz|800|g;Ajo|3|diente;Sal|1|cda;Aceite|3|cda', ['Sofríe el ajo en el aceite y agrega el arroz. Revuelve 2 minutos.', 'Pon 2 tazas de agua por cada taza de arroz y la sal.', 'Cuando seque, tapa y baja el fuego 18 minutos.', 'Suelta el arroz con un tenedor.'], 'Hazlo de último para servirlo caliente.'),
+  arroznav: R('Arroz navideño', /arroz/, 15, 40, 25, 'Arroz|800|g;Tocineta|150|g;Uvas pasas|100|g;Almendras|80|g;Zanahoria|2|und;Arveja|150|g;Maíz tierno|150|g;Pimentón|1|und;Cebolla cabezona|1|und;Ajo|4|diente;Mantequilla|40|g;Sal|1|cda', [
+    'Dora la tocineta en trocitos y resérvala. En esa grasa sofríe cebolla, ajo y pimentón.', 'Agrega el arroz, la zanahoria en cubitos y la sal. Revuelve 2 minutos.', 'Pon 2 tazas de agua por cada taza de arroz.', 'Cuando seque, agrega arveja, maíz y pasas. Tapa y baja el fuego 20 minutos.', 'Al final mezcla la mantequilla, la tocineta y las almendras tostadas.'], 'Separa las porciones «sin uvas pasas» antes de mezclarlas.'),
+  rusa: R('Ensalada rusa', /ensalada.*(rusa|remolacha)/, 25, 40, 40, 'Papa|1500|g;Remolacha|3|und;Zanahoria|4|und;Arveja|200|g;Huevos|5|und;Mayonesa|250|g;Mostaza|1|cda;Limón|1|und;Sal|1|cdta', [
+    'Cocina la remolacha aparte 40 minutos para que no tiña lo demás.', 'Cocina papa y zanahoria en cubos 15 minutos, y los huevos 10 minutos.', 'Deja enfriar todo por completo.', 'Mezcla con arveja, mayonesa, mostaza, limón y sal.', 'Agrega la remolacha al final y guarda en la nevera.'], 'Lleva mayonesa: sácala de la nevera solo para empacar.', { frio: 1 }),
+  papa: R('Ensalada de papa', /ensalada.*papa/, 20, 30, 40, 'Papa|1800|g;Zanahoria|4|und;Arveja|200|g;Huevos|5|und;Mayonesa|250|g;Mostaza|1|cda;Cebolla cabezona|1|und;Cilantro|1|und;Limón|1|und;Sal|1|cdta', [
+    'Pela y corta la papa y la zanahoria en cubos iguales.', 'Cocínalas en agua con sal 15 minutos, hasta que estén blandas pero firmes. Cocina los huevos 10 minutos.', 'Escurre y deja enfriar por completo.', 'Mezcla con arveja, cebolla picadita, mayonesa, mostaza, limón y cilantro.', 'Guarda en la nevera hasta empacar.'], 'Lleva mayonesa: sácala de la nevera solo para empacar.', { frio: 1 }),
+  dulce: R('Ensalada dulce de manzana', /ensalada.*(manzana|dulce|fruta|waldorf|piña|pina)/, 20, 0, 40, 'Manzana|6|und;Piña|500|g;Apio|200|g;Uvas pasas|100|g;Nueces|80|g;Crema de leche|250|ml;Mayonesa|100|g;Limón|1|und', [
+    'Corta la manzana en cubos y báñala con limón para que no se oscurezca.', 'Agrega piña escurrida, apio picadito y pasas.', 'Mezcla la crema de leche con la mayonesa y une todo.', 'Guarda en la nevera y pon las nueces al servir.'], 'Pregunta si alguien es alérgico a las nueces y empácalas aparte.', { frio: 1 }),
+  fresca: R('Ensalada fresca', /ensalada.*(fresca|verde|lechuga|aguacate|tomate|mixta)|ensalada$/, 15, 0, 40, 'Lechuga|2|und;Tomate|5|und;Pepino|2|und;Cebolla roja|1|und;Aguacate|2|und;Limón|3|und;Aceite|4|cda;Sal|1|cdta', ['Lava y seca muy bien la lechuga.', 'Corta tomate, pepino y cebolla.', 'Mezcla limón, aceite y sal en un frasco.', 'Empaca la vinagreta aparte y agrega el aguacate al final.'], 'Si la aliñas antes de tiempo, la lechuga se marchita.', { frio: 1 }),
+  pavo: R('Pavo al horno', /pavo/, 40, 180, 12, 'Pavo entero|5000|g;Mantequilla|150|g;Naranja|3|und;Cebolla cabezona|3|und;Apio|150|g;Ajo|12|diente;Vino blanco|250|ml;Tomillo|1|cda;Pimienta|2|cdta;Sal|2|cda', [
+    'Descongélalo en la nevera: un pavo de 5 kg necesita unos 3 días.', 'La noche antes, úntalo por dentro y debajo de la piel con mantequilla, ajo, tomillo, sal y pimienta.', 'Pon naranja, cebolla y apio adentro. Agrega el vino a la bandeja.', 'Hornea a 165 °C unas 3 horas, tapado con aluminio las primeras 2.', 'Báñalo con su jugo cada 40 minutos.', 'Reposa 20 minutos antes de tajar.'], 'Está listo a 74 °C en la parte más gruesa del muslo.'),
+  costilla: R('Costillas BBQ', /costilla/, 20, 150, 20, 'Costilla de cerdo|3500|g;Salsa BBQ|500|ml;Azúcar morena|3|cda;Paprika|2|cda;Ajo|8|diente;Comino|1|cdta;Pimienta|1|cdta;Sal|1.5|cda', ['Quita la membrana de atrás de la costilla.', 'Adoba con azúcar, paprika, ajo, comino, pimienta y sal desde la noche antes.', 'Envuelve en aluminio y hornea a 160 °C durante 2 horas.', 'Destapa, baña con la BBQ y hornea 30 minutos más a 200 °C.', 'Corta entre los huesos y sirve.'], 'Están listas cuando la carne se despega fácil del hueso.'),
+  posta: R('Posta negra o muchacho en salsa', /posta|muchacho|carne en salsa|res en salsa|sobrebarriga/, 25, 80, 15, 'Muchacho de res|2000|g;Gaseosa de cola|500|ml;Panela o azúcar|4|cda;Tomate|4|und;Cebolla cabezona|2|und;Ajo|8|diente;Salsa negra|4|cda;Vinagre|3|cda;Comino|1|cdta;Pimienta|1|cdta;Sal|1.5|cda;Aceite|3|cda', [
+    'Adoba la carne con ajo, vinagre, salsa negra, comino, sal y pimienta desde la noche antes.', 'Derrite la panela en el aceite y dora la carne por todos los lados hasta que quede oscura.', 'Agrega cebolla, tomate y gaseosa. Cocina en olla a presión 1 hora desde que pite.', 'Saca la carne, licúa la salsa y déjala espesar 20 minutos.', 'Taja la carne fría para que no se parta y caliéntala en la salsa.'], 'Sin olla a presión, calcula unas 2 horas y media a fuego bajo. Se puede hacer un día antes.'),
+  pollo: R('Pollo al horno', /pollo/, 15, 55, 20, 'Presas de pollo|3500|g;Ajo|10|diente;Limón|4|und;Mostaza|3|cda;Mantequilla|60|g;Paprika|1|cda;Tomillo|1|cda;Pimienta|1|cdta;Sal|1.5|cda', ['Adoba las presas con ajo, limón, mostaza, paprika, tomillo, sal y pimienta. Mejor desde la noche antes.', 'Acomódalas sin montarlas, con la mantequilla en trocitos encima.', 'Hornea a 200 °C durante 50 a 55 minutos.', 'Báñalas con su jugo a mitad del tiempo.'], 'Está listo a 74 °C, cuando el jugo sale claro junto al hueso.'),
+  tajada: R('Tajadas de plátano maduro', /tajada|maduro/, 5, 20, 20, 'Plátano maduro|5|und;Aceite para freír|500|ml', ['Pela los plátanos y córtalos en tajadas diagonales de 1 cm.', 'Fríe en aceite a fuego medio 3 minutos por lado.', 'Escurre en papel de cocina.'], 'Usa plátanos bien amarillos con pintas negras. Hazlas de último.'),
+  patacon: R('Patacones', /patac/, 10, 25, 15, 'Plátano verde|5|und;Ajo|4|diente;Aceite para freír|500|ml;Sal|1|cda', ['Corta el plátano en trozos de 3 cm y fríe 4 minutos.', 'Aplástalos y mójalos en agua con ajo y sal. Sécalos bien para que no salte el aceite.', 'Fríe otra vez hasta que estén dorados.', 'Escurre y sirve enseguida.'], 'Haz la primera fritura antes y la segunda justo al servir.'),
+  pure: R('Puré de papa', /pure( de papa|$)/, 15, 30, 30, 'Papa|2000|g;Leche|400|ml;Mantequilla|120|g;Sal|1|cda;Pimienta|1|cdta', ['Pela la papa, córtala en trozos y cocínala con sal 25 minutos.', 'Escurre bien y tritura caliente.', 'Agrega mantequilla y leche caliente poco a poco.', 'Prueba la sal y sirve.'], 'Mantenlo caliente al baño maría.'),
+  papas: R('Papas al horno', /papas?\b/, 15, 45, 25, 'Papa|2000|g;Aceite|4|cda;Ajo|6|diente;Romero|1|cda;Paprika|1|cda;Sal|1|cda', ['Corta la papa en cascos y sécala bien.', 'Mezcla con aceite, ajo, romero, paprika y sal.', 'Extiende en la bandeja sin montarlas.', 'Hornea a 200 °C durante 45 minutos y voltea a la mitad.'], 'Si la bandeja va muy llena, quedan blandas: usa dos.'),
+  pastel: R('Pasteles de arroz costeños', /pastel|hallaca|tamal/, 90, 120, 20, 'Arroz|1500|g;Carne de cerdo|1500|g;Presas de pollo|1800|g;Zanahoria|4|und;Papa|800|g;Garbanzo|250|g;Cebolla cabezona|3|und;Pimentón|2|und;Ají dulce|100|g;Ajo|10|diente;Color o achiote|2|cda;Comino|2|cdta;Vinagre|3|cda;Sal|3|cda;Aceite|100|ml;Hojas de bijao|20|und;Pita|1|und', [
+    'La noche antes, adoba el cerdo y el pollo con ajo, comino, vinagre y sal. Remoja el garbanzo.', 'Mezcla el arroz lavado con aceite, color, sal y el guiso de cebolla, pimentón y ají. Déjalo reposar 1 hora.', 'Pon 2 hojas de bijao cruzadas, una capa de arroz, las carnes y verduras, y otra capa de arroz.', 'Cierra bien el paquete y amárralo con pita.', 'Cocina en agua hirviendo con sal 2 horas. Repón con agua caliente para que siempre los cubra.', 'Escurre parados 20 minutos antes de servir.'], 'Los de 10 platos son 10 pasteles completos. Abre uno para confirmar que el arroz y las carnes estén cocidos.'),
+  natilla: R('Natilla', /natilla/, 10, 25, 20, 'Leche|1500|ml;Fécula de maíz|150|g;Panela|300|g;Coco rallado|100|g;Uvas pasas|80|g;Mantequilla|30|g;Canela en astillas|4|und;Sal|0.5|cdta', ['Disuelve la fécula en 2 tazas de la leche fría.', 'Calienta el resto de la leche con panela, canela y sal hasta que la panela se derrita. Saca la canela.', 'Agrega la fécula disuelta y revuelve sin parar a fuego medio 12 a 15 minutos, hasta que veas el fondo de la olla.', 'Agrega coco, pasas y mantequilla.', 'Vierte en moldes, deja enfriar y lleva a la nevera al menos 3 horas.'], 'No dejes de revolver: se pega muy rápido.', { frio: 1, ant: 1 }),
+  bunuelo: R('Buñuelos', /bunuelo/, 20, 30, 10, 'Queso costeño|500|g;Fécula de maíz|200|g;Almidón de yuca|60|g;Huevos|2|und;Azúcar|2|cda;Leche|3|cda;Polvo de hornear|1|cdta;Aceite para freír|1500|ml', ['Ralla o muele el queso muy fino. Si está muy salado, desálalo antes.', 'Mezcla con fécula, almidón, azúcar y polvo de hornear. Agrega los huevos y la leche poco a poco.', 'Amasa hasta que no se pegue y arma unas 20 bolitas lisas, sin grietas.', 'Ponlas en aceite tibio, a unos 160 °C: deben bajar y subir solas despacio.', 'Fríe 10 a 12 minutos hasta que doren parejo.'], 'El aceite muy caliente puede hacerlos reventar: fuego medio-bajo, y niños lejos de la estufa.')
+};
+const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+/* Reconoce el plato por el nombre; si es ensalada, arroz u otra preparación, no lo confunde con la carne */
+function findRec(name) {
+  const s = plain(name); if (/^salsa|chocolate|pastel de (papa|yuca|carne)|sopa|sancocho|crema de|lasa|pasta|espagueti|torta|empanada|sandwich|hamburguesa/.test(s)) return '';
+  const only = /ensalada/.test(s) ? ['rusa', 'papa', 'dulce', 'fresca'] : /arroz/.test(s) && !/pastel/.test(s) ? ['arrozpollo', 'arrozcoco', 'arrozblanco', 'arroznav'] : Object.keys(REC).filter(k => !['rusa', 'papa', 'dulce', 'fresca', 'arrozpollo', 'arrozcoco', 'arrozblanco', 'arroznav'].includes(k));
+  if (only.length === 4 && only[3] === 'arroznav' && /marisco|camaron|chino|atun|leche/.test(s)) return '';
+  return only.find(k => REC[k].x.test(s)) || '';
+}
+/* Medidas: 1 libra = 500 g, como se vende en Colombia */
+const half = n => Math.max(.5, Math.ceil(n * 2 - .15) / 2), g10 = n => n < 100 ? Math.ceil(n / 10) * 10 : Math.ceil(n / 50) * 50;
+function amount(q, u) {
+  if (u === 'g') return q >= 500 ? `${dec(half(q / 500))} ${half(q / 500) === 1 ? 'libra' : 'libras'} (${dec(half(q / 500) / 2)}\u00a0kg)` : `${g10(q)} g`;
+  if (u === 'ml') return q >= 1000 ? `${dec(Math.ceil(q / 250) / 4)} litros` : `${g10(q)} ml`;
+  if (u === 'cda') return pl(half(q), 'cucharada', 'cucharadas'); if (u === 'cdta') return pl(half(q), 'cucharadita', 'cucharaditas');
+  if (u === 'diente') return pl(Math.ceil(q), 'diente', 'dientes'); return pl(Math.ceil(q - .05), 'unidad', 'unidades');
+}
+/* Pasa la medida de la receta a lo que se compra */
+function buy(q, u) {
+  if (u === 'g') return q >= 500 ? [half(q / 500), 'lb'] : [g10(q), 'g']; if (u === 'ml') return q >= 1000 ? [Math.ceil(q / 250) / 4, 'litro'] : [g10(q), 'ml'];
+  if (u === 'cda' || u === 'cdta') return [1, 'und']; if (u === 'diente') return [Math.ceil(q / 10), 'und']; return [Math.ceil(q - .05), 'und'];
+}
+
 const CH = { casa:['Casa', 'home'], clinica:['Clínica', 'hosp'], familia:['Familia', 'heart'] };
 const CATS = {
   ing:['Ingredientes', 'meat', 'Agregar ingrediente'], gas:['Gas y servicios', 'fire', 'Agregar gasto'], emp:['Empaques y desechables', 'box', 'Agregar empaque'],
   beb:['Bebidas', 'cup', 'Agregar bebida'], env:['Envío a la clínica', 'truck', 'Agregar envío'], otr:['Otros gastos', 'dots', 'Agregar gasto']
 };
-const UNITS = ['und', 'lb', 'kg', 'g', 'litro', 'paquete'];
+const UNITS = ['und', 'lb', 'kg', 'g', 'litro', 'ml', 'paquete'];
 const PALS = { canela:['Canela y Crema', '#FFF9F3', '#6F4E37', '#F4A582'], navidad:['Navidad Suave', '#FFFBF5', '#B8291E', '#FFB800'], salvia:['Salvia y Cocina Fresca', '#FFFFFF', '#226E35', '#F59F00'] };
 function nextXmas() { const n = new Date(), y = n.getFullYear() + (n.getMonth() === 11 && n.getDate() > 25 ? 1 : 0); return y + '-12-24'; }
 function seed() {
-  const o = (n, c, q, nota, pago, ent) => ({ id: uid(), n, c, q, nota: nota || '', pago: !!pago, ent: !!ent, emp: c !== 'familia' });
-  const g = (cat, n, q, u, p, ok, pp, beb, nota) => ({ id: uid(), cat, n, q, u, p, ok: !!ok, pp: pp || 0, beb: !!beb, nota: nota || '' });
-  const m = (n, prep, coc, cap, frio) => ({ id: uid(), n, prep, coc, cap, frio: !!frio });
+  const o = (n, c, q, nota, pago, ent) => ({ id: uid(), n, c, q, nota: nota || '', pago: !!pago, ent: !!ent, emp: c !== 'familia', ex: c !== 'familia' });
+  const g = (cat, n, q, u, p, ok, pp, beb, nota) => ({ id: uid(), cat, n, q, u, p, ok: !!ok, pp: pp || 0, beb: !!beb, nota: nota || '', ex: true });
+  const m = (n, prep, coc, cap, frio) => ({ id: uid(), n, prep, coc, cap, frio: !!frio, ant: false, g: '', gs: '', ex: true });
   return {
-    app: 'cena-navidena', v: 1, demo: true, ev: 'Cena de Navidad', fecha: nextXmas(), sale: '18:30', envMin: 30, pers: 2,
+    app: 'cena-navidena', v: 2, demo: true, ev: 'Cena de Navidad', fecha: nextXmas(), sale: '18:30', envMin: 30, pers: 2,
     pc: 42000, pk: 50000, pf: null, beb: false, envMama: true, pal: 'canela', snd: true,
-    ped: [o('Vecina del 302 (ejemplo)', 'casa', 4, 'Sin uvas pasas', true), o('Don Álvaro (ejemplo)', 'casa', 2, ''), o('Tía de Soledad (ejemplo)', 'casa', 3, 'Salsa aparte', true, true),
-      o('Enfermería piso 3 (ejemplo)', 'clinica', 5, '', true), o('Recepción (ejemplo)', 'clinica', 3, 'Entregar juntos'), o('Laboratorio (ejemplo)', 'clinica', 2, ''),
+    ped: [o('Vecina del 302', 'casa', 4, 'Sin uvas pasas', true), o('Don Álvaro', 'casa', 2, ''), o('Tía de Soledad', 'casa', 3, 'Salsa aparte', true, true),
+      o('Enfermería piso 3', 'clinica', 5, '', true), o('Recepción', 'clinica', 3, 'Entregar juntos'), o('Laboratorio', 'clinica', 2, ''),
       o('Mamá', 'familia', 1), o('Papá', 'familia', 1), o('Jesús', 'familia', 1), o('Hermano', 'familia', 1)],
     it: [g('ing', 'Pernil de cerdo', 12, 'lb', 132000, true), g('ing', 'Arroz', 3, 'kg', 14000, true), g('ing', 'Verduras y pasas para el arroz', 1, 'paquete', 18000), g('ing', 'Papa para la ensalada', 8, 'lb', 14000),
       g('ing', 'Zanahoria, arveja y maíz', 3, 'lb', 12000), g('ing', 'Condimentos y adobo', 1, 'paquete', 15000, true), g('ing', 'Salsas y mayonesa', 2, 'und', 24000), g('ing', 'Aceite', 1, 'litro', 9000, true),
@@ -214,20 +288,26 @@ function seed() {
 }
 /* Limpia y completa cualquier dato guardado o importado para que nunca dañe la app */
 function norm(o) {
-  const s = seed(), T = (v, d, n = 80) => typeof v === 'string' ? v.slice(0, n) : d, N = (v, d, mx = 1e9) => Number.isFinite(+v) && v !== null && v !== '' ? Math.min(mx, Math.max(0, +v)) : d, A = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [], I = v => /^[\w-]{1,40}$/.test(v) ? v : uid();
+  const s = seed(), T = (v, d, n = 80) => typeof v === 'string' ? v.slice(0, n) : d, N = (v, d, mx = 1e9) => Number.isFinite(+v) && v !== null && v !== '' ? Math.min(mx, Math.max(0, +v)) : d, A = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [], I = v => /^[\w-]{1,40}$/.test(v) ? v : uid(), old = !(o.v >= 2);
+  /* Datos de la primera versión: reconoce lo que sigue siendo de ejemplo sin tocar lo que ella ya cambió */
+  const was = (x, L, ks) => old ? L.some(y => ks.every(k => (k === 'n' ? String(x.n).replace(/ \(ejemplo\)$/, '') : x[k]) === y[k])) : !!x.ex, src = m => { const e = Object.entries(m && typeof m === 'object' ? m : {}).filter(([k, v]) => /^[\w-]{1,40}$/.test(k) && Array.isArray(v) && +v[0] > 0 && /^(g|ml|und|cda|cdta|diente)$/.test(v[1])).map(([k, v]) => [k, [+v[0], v[1]]]); return e.length ? Object.fromEntries(e) : null; };
   return {
-    app: s.app, v: 1, demo: !!o.demo, ev: T(o.ev, s.ev, 60), fecha: /^\d{4}-\d\d-\d\d$/.test(o.fecha) ? o.fecha : s.fecha, sale: /^\d\d:\d\d$/.test(o.sale) ? o.sale : s.sale, envMin: N(o.envMin, 30, 600), pers: Math.max(1, Math.round(N(o.pers, 2, 20))),
+    app: s.app, v: 2, demo: !!o.demo, ev: T(o.ev, s.ev, 60), fecha: /^\d{4}-\d\d-\d\d$/.test(o.fecha) ? o.fecha : s.fecha, sale: /^\d\d:\d\d$/.test(o.sale) ? o.sale : s.sale, envMin: N(o.envMin, 30, 600), pers: Math.max(1, Math.round(N(o.pers, 2, 20))),
     pc: Math.round(N(o.pc, s.pc)), pk: Math.round(N(o.pk, s.pk)), pf: o.pf == null ? null : Math.round(N(o.pf, 0)), beb: !!o.beb, envMama: o.envMama !== false, pal: PALS[o.pal] ? o.pal : 'canela', snd: o.snd !== false,
-    ped: A(o.ped).map(x => ({ id: I(x.id), n: T(x.n, 'Sin nombre'), c: CH[x.c] ? x.c : 'casa', q: Math.round(N(x.q, 1, 9999)), nota: T(x.nota, '', 200), pago: !!x.pago, ent: !!x.ent, emp: !!x.emp })),
-    it: A(o.it).map(x => ({ id: I(x.id), cat: CATS[x.cat] ? x.cat : 'otr', n: T(x.n, 'Sin nombre'), q: N(x.q, 0), u: UNITS.includes(x.u) ? x.u : 'und', p: Math.round(N(x.p, 0)), ok: !!x.ok, pp: N(x.pp, 0, 50), beb: !!x.beb, nota: T(x.nota, '', 200) })),
-    menu: A(o.menu).map(x => ({ id: I(x.id), n: T(x.n, 'Sin nombre'), prep: N(x.prep, 0, 600), coc: N(x.coc, 0, 900), cap: Math.max(1, Math.round(N(x.cap, 20, 9999))), frio: !!x.frio })),
+    ped: A(o.ped).map(x => ({ id: I(x.id), n: T(x.n, 'Sin nombre').replace(old ? / \(ejemplo\)$/ : /$^/, ''), ex: !!o.demo && x.c !== 'familia' && was(x, s.ped, ['n', 'q', 'c']), c: CH[x.c] ? x.c : 'casa', q: Math.round(N(x.q, 1, 9999)), nota: T(x.nota, '', 200), pago: !!x.pago, ent: !!x.ent, emp: !!x.emp })),
+    it: A(o.it).map(x => ({ id: I(x.id), cat: CATS[x.cat] ? x.cat : 'otr', n: T(x.n, 'Sin nombre'), q: N(x.q, 0), u: UNITS.includes(x.u) ? x.u : 'und', p: Math.round(N(x.p, 0)), ok: !!x.ok, pp: N(x.pp, 0, 50), beb: !!x.beb, nota: T(x.nota, '', 200), ex: !!o.demo && was(x, s.it, ['n', 'q', 'u', 'p']), src: src(x.src), auto: !!x.auto, d: T(x.d, '', 40) })),
+    menu: A(o.menu).map(x => ({ id: I(x.id), n: T(x.n, 'Sin nombre'), prep: N(x.prep, 0, 600), coc: N(x.coc, 0, 900), cap: Math.max(1, Math.round(N(x.cap, 20, 9999))), frio: !!x.frio, ant: !!x.ant, g: REC[x.g] ? x.g : '', gs: ['si', 'no'].includes(x.gs) ? x.gs : '', ex: was(x, s.menu, ['n', 'prep', 'coc', 'cap']) })),
     chk: Object.fromEntries(Object.entries(o.chk && typeof o.chk === 'object' ? o.chk : {}).filter(([k, v]) => v && /^[\w:-]{1,50}$/.test(k)).map(([k]) => [k, 1])),
     tim: { dur: Math.max(1, N(o.tim?.dur, 15, 600)), end: N(o.tim?.end, 0, 1e14), left: N(o.tim?.left, 0, 1e9), n: T(o.tim?.n, '', 60) }
   };
 }
 let S;
 try { const raw = localStorage.getItem(KEY); S = raw ? norm(JSON.parse(raw)) : seed(); } catch (_) { S = seed(); }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) { toast('No se pudo guardar: el celular no tiene espacio'); } }
+/* Lo que piden las guías se recalcula solo cuando cambian los platos, mientras no se haya comprado ni editado a mano */
+const need = x => { const e = Object.entries(x.src || {}).filter(([k]) => S.menu.some(m => m.id === k && m.g && m.gs === 'si')); if (!e.length) return null;
+  const n = (S.ped.reduce((t, p) => t + p.q, 0) || 10) / 10, sp = e.some(([, v]) => v[1] === 'cda' || v[1] === 'cdta'); return sp ? [e.reduce((t, [, v]) => t + v[0] * (v[1] === 'cdta' ? 1 / 3 : 1), 0) * n, 'cda'] : [e.reduce((t, [, v]) => t + v[0], 0) * n, e[0][1][1]]; };
+function sync() { const keep = S.it.filter(x => { if (!x.src) return true; const k = need(x); if (!k) { x.src = null; if (x.auto && !x.ok && !x.p) return false; x.auto = false; } else if (x.auto && !x.ok) [x.q, x.u] = buy(...k); return true; }); if (keep.length !== S.it.length) S.it.splice(0, S.it.length, ...keep); }
+function save() { sync(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) { toast('No se pudo guardar: el celular no tiene espacio'); } }
 save();
 const U = { tab: 'inicio', fil: 'todos', q: '', falta: false, open: {}, dirty: false };
 
@@ -262,15 +342,16 @@ const f5 = m => Math.floor(m / 5) * 5, c5 = m => Math.ceil(m / 5) * 5;
 const PACK = 2, MARGEN = 10, FRIO = 60;
 function plan(s, c) {
   const n = c.total || 10, sale = hm(s.sale), arm = c5(n * PACK / s.pers), t4 = f5(sale - MARGEN - arm);
-  const dish = s.menu.map(x => ({ ...x, tP: c5(x.prep * n / 10), tandas: Math.ceil(n / x.cap), tC: x.coc * Math.ceil(n / x.cap) })).map(x => ({ ...x, ini: f5(t4 - (x.frio ? FRIO : 0) - x.tC) }));
+  let dish = s.menu.map(x => ({ ...x, tP: c5(x.prep * n / 10), tandas: Math.ceil(n / x.cap), tC: x.coc * Math.ceil(n / x.cap) })).map(x => ({ ...x, ini: f5(t4 - (x.frio ? FRIO : 0) - x.tC) }));
+  const early = dish.filter(x => x.ant); dish = dish.filter(x => !x.ant);
   const cook = dish.filter(x => x.tC > 0).sort((a, b) => a.ini - b.ini || b.tC - a.tC), t3 = cook.length ? cook[0].ini : t4;
   const prep = c5(dish.reduce((t, x) => t + x.tP, 0) / s.pers), t2 = f5(t3 - prep), pend = c.lista.filter(x => !x.ok).length;
   const st = [
     { t: 'Un día antes', h: 'Desde la mañana', d: 'Dejar todo listo para no correr', k: [
       ['a1', 'Comprar lo que falta', pend ? `${pl(pend, 'cosa pendiente', 'cosas pendientes')} en la lista` : 'La lista ya está completa'],
-      ['a2', 'Descongelar la carne en la nevera', 'Una pieza de 3 kg o más puede necesitar 2 días'], ['a3', 'Adobar la carne', 'En la noche, tapada y en la nevera'], ['a4', 'Contar portas, cubiertos y servilletas', `Para ${pl(c.empq, 'plato', 'platos')} con empaque`]] },
-    { t: 'Preparar y picar', h: hora(t2), d: `${dura(prep)} entre ${pl(s.pers, 'persona', 'personas')}`, k: dish.filter(x => x.tP > 0).map(x => ['p:' + x.id, x.n, `${dura(x.tP)} de trabajo`]) },
-    { t: 'Cocinar', h: hora(t3), d: 'Primero lo que más demora; todo termina a tiempo para empacar', k: cook.map(x => ['c:' + x.id, `${hora(x.ini)} · ${x.n}`, `${dura(x.tC)}${x.tandas > 1 ? ` en ${x.tandas} tandas` : ''} · ${x.frio ? 'se deja enfriar 1 hora' : 'sale caliente al final'}`, x.coc]) },
+      ['a2', 'Descongelar la carne en la nevera', 'Una pieza de 3 kg o más puede necesitar 2 días'], ['a3', 'Adobar la carne', 'En la noche, tapada y en la nevera'], ['a4', 'Contar portas, cubiertos y servilletas', `Para ${pl(c.empq, 'plato', 'platos')} con empaque`], ...early.map(x => ['x:' + x.id, `Hacer ${x.n}`, `${dura(x.tP + x.tC)} en total${x.frio ? ', y a la nevera' : ''}`, x.coc, x])] },
+    { t: 'Preparar y picar', h: hora(t2), d: `${dura(prep)} entre ${pl(s.pers, 'persona', 'personas')}`, k: dish.filter(x => x.tP > 0).map(x => ['p:' + x.id, x.n, `${dura(x.tP)} de trabajo`, 0, x]) },
+    { t: 'Cocinar', h: hora(t3), d: 'Primero lo que más demora; todo termina a tiempo para empacar', k: cook.map(x => ['c:' + x.id, `${hora(x.ini)} · ${x.n}`, `${dura(x.tC)}${x.tandas > 1 ? ` en ${x.tandas} tandas` : ''} · ${x.frio ? 'se deja enfriar 1 hora' : 'sale caliente al final'}`, x.coc, x]) },
     { t: 'Armar y empacar', h: hora(t4), d: `${dura(arm)} para ${pl(n, 'plato', 'platos')}`, k: [
       ['e1', 'Servir en las portas', 'La comida lista no debe pasar de 2 horas fuera del calor'], ['e2', 'Poner cubiertos y servilletas', ''], ...(s.beb ? [['e5', 'Alistar bebidas y vasos', '']] : []), ['e3', 'Marcar cada pedido con nombre y nota', 'Revisa «sin pasas», «salsa aparte»…'], ['e4', 'Separar los platos de la clínica', pl(c.clin, 'plato', 'platos')]] },
     { t: 'Sale el domicilio', h: hora(sale), d: `Llega a la clínica a las ${hora(sale + s.envMin)}`, k: [['s1', 'Entregar al domiciliario', `${pl(c.clin, 'plato', 'platos')} para la clínica`], ['s2', 'Entregar los pedidos de casa', pl(c.casa, 'plato', 'platos')], ['s3', 'Servir en casa y descansar', pl(c.fam, 'plato', 'platos') + ' de la familia']] }
@@ -284,6 +365,7 @@ const sw = (path, on, t, sub) => `<button class="sw" role="switch" aria-checked=
 const ck = (a, id, on, t, extra = '') => `<button class="ck" role="checkbox" aria-checked="${!!on}" data-a="${a}" data-i="${id}"><span class="q">${ic('check')}</span><span class="grow wrap"><span class="t">${t}</span>${extra}</span></button>`;
 const bar = (v, t, l) => { const p = t ? Math.round(v / t * 100) : 0; return `<div class="bar" role="progressbar" aria-label="${l}" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>`; };
 const stp = (a, id, q, min, name) => `<div class="step"><button data-a="${a}" data-i="${id}" data-d="-1" aria-label="Quitar uno a ${esc(name)}"${q <= min ? ' disabled' : ''}>${ic('minus')}</button><output>${q}</output><button data-a="${a}" data-i="${id}" data-d="1" aria-label="Sumar uno a ${esc(name)}">${ic('plus')}</button></div>`;
+const exT = (a, id, x) => x.ex ? `<button class="exb" data-a="${a}" data-i="${id}">${ic('edit')}Ejemplo: toca para cambiarlo</button>` : '';
 const fld = (l, html) => `<label class="f"><span>${l}</span>${html}</label>`;
 const mny = (l, p, v, ph = '0') => `<label class="f"><span>${l}</span><div class="money"><input inputmode="numeric" data-b="${p}" data-k="money" value="${v ? dots(v) : ''}" placeholder="${ph}"></div></label>`;
 const inp = (p, v, x = '') => `<input data-b="${p}" value="${esc(v)}" ${x}>`;
@@ -293,18 +375,19 @@ const when = s => { const [y, m, d] = s.split('-').map(Number), a = new Date(y, 
 /* ===================== Vistas ===================== */
 const V = {
   inicio(c) {
-    const [f, k] = when(S.fecha), pend = c.gasto - c.comprado;
+    const [f, k] = when(S.fecha), pend = c.gasto - c.comprado, sinP = c.lista.filter(x => !x.p && x.q).length;
     return `<header><div class="row"><h1 class="grow wrap">${esc(S.ev)}</h1><button class="ib" data-a="evento" aria-label="Editar nombre, fecha y hora">${ic('edit')}</button></div>
       <div class="when"><span>${ic('cal')}${f}</span><span>${ic('truck')}Sale a las ${hora(hm(S.sale))}</span><span class="b">${ic('clock')}${k}</span></div></header>
-    ${S.demo ? `<div class="note fa">${ic('alert')}<div class="grow"><b>Estos datos son de ejemplo.</b> Puedes cambiarlos o borrarlos para empezar con los tuyos.<button class="btn" style="margin-top:12px" data-a="limpiar">Empezar en limpio</button><button class="btn" style="margin-top:8px" data-a="mios">Quitar este aviso</button></div></div>` : ''}
+    ${S.demo && hasEx() ? `<div class="note fa">${ic('alert')}<div class="grow"><b>Lo que ves es un ejemplo.</b> ¿Quieres editarlo o cambiarlo?<button class="btn" style="margin-top:12px" data-a="cambiar">Sí, cambiarlo</button><button class="btn" style="margin-top:8px" data-a="mios">No, dejarlo así</button></div></div>` : ''}
     <section class="hero" id="kLimpia"><p>${c.limpia < 0 ? 'Por ahora faltan' : 'Queda limpio'}</p><p class="big">${cop(Math.abs(c.limpia))}</p>${c.limpia < 0 ? '<p>Los gastos van por encima de las ventas.</p>' : ''}
       <div class="eq"><div class="line"><span>Entra por ventas</span><span id="kVentas">${cop(c.ventas)}</span></div><div class="line"><span>Total gastado</span><span id="kGasto">${c.gasto ? '−' : ''}${cop(c.gasto)}</span></div></div></section>
     <section class="card"><div class="line"><h2>Platos a cocinar</h2><span style="font-size:32px;line-height:1" id="kTotal">${c.total}</span></div>
       <div class="trio"><div><b>${c.casa}</b><span>Casa</span></div><div><b>${c.clin}</b><span>Clínica</span></div><div><b>${c.fam}</b><span>Familia</span></div></div>
       ${c.total && c.gasto ? `<p class="mut sm" style="margin-top:12px">Hacer cada plato cuesta <b class="num">${cop(c.porPlato)}</b>.</p>` : ''}</section>
+    <section class="card sec"><h2>Menú</h2><p class="wrap">${S.menu.map(x => esc(x.n)).join(', ') || 'Aún no has dicho qué vas a cocinar.'}</p><button class="btn" data-a="menuNuevo">${ic('pot')}Decir qué voy a preparar</button></section>
     <section class="card sec"><h2>Pagos</h2>${bar(c.pagado, c.ventas, 'Pagos cobrados')}<div class="sec" style="gap:6px"><div class="line"><span>Ya pagaron</span><span id="kPag">${cop(c.pagado)}</span></div><div class="line"><span>Falta por cobrar</span><span id="kFalta">${cop(c.falta)}</span></div></div>
       ${c.falta > 0 ? `<button class="btn" data-a="verPagar">Ver quién falta</button>` : c.ventas ? `<span class="tag ok" style="justify-self:start;align-self:flex-start">${ic('check')}Todos pagaron</span>` : ''}</section>
-    <section class="card sec"><h2>Compras</h2>${bar(c.hechos, c.lista.length, 'Lista de compras')}<p>${c.hechos} de ${c.lista.length} cosas compradas</p>${pend > 0 ? `<p class="mut sm">El total gastado ya cuenta ${cop(pend)} que falta por pagar.</p>` : ''}
+    <section class="card sec"><h2>Compras</h2>${bar(c.hechos, c.lista.length, 'Lista de compras')}<p>${c.hechos} de ${c.lista.length} cosas compradas</p>${pend > 0 ? `<p class="mut sm">El total gastado ya cuenta ${cop(pend)} que falta por pagar.</p>` : ''}${sinP ? `<p class="mut sm">${pl(sinP, 'cosa no tiene', 'cosas no tienen')} precio todavía: anótalo para que la cuenta salga completa.</p>` : ''}
       <button class="btn" data-a="verCompras">Ver lo que falta comprar</button></section>
     <section class="homey"><div class="row">${ic('heart')}<h2 class="grow">Platos de la casa</h2></div><div class="line"><span>Plata que se deja de ganar en casa</span><span id="kCort">${cop(c.cort)}</span></div><div class="line"><span>Lo que cuesta hacerlos</span><span id="kCostoFam">${cop(c.costoFam)}</span></div>
       <p class="mut sm">Si esos ${pl(c.fam, 'plato', 'platos')} se vendieran, quedarían limpios <b class="num" id="kSiTodo">${cop(c.siTodo)}</b>.</p></section>`;
@@ -318,6 +401,7 @@ const V = {
     const falt = S.it.filter(x => x.cat === 'emp' && active(S, x)).map(x => [x, packMsg(x, c.empq)]).filter(([, m]) => m && m[2] > 0);
     return `<header><h1>Gastos y compras</h1><p class="mut" style="margin-top:4px">Total gastado: <b class="num" style="color:var(--tx)">${cop(c.gasto)}</b></p></header>
       <div class="card" style="padding:8px 18px">${`<button class="sw" role="switch" aria-checked="${U.falta}" data-a="soloFalta"><span class="grow">Ver solo lo que falta comprar<small>${pl(c.lista.length - c.hechos, 'cosa pendiente', 'cosas pendientes')}</small></span><span class="k"></span></button>`}</div>
+      <button class="btn pri" data-a="nuevoIt" data-i="ing">${ic('plus')}Agregar ingrediente</button>
       ${falt.length ? `<div class="note ba">${ic('alert')}<div><b>No alcanzan los empaques</b> para ${pl(c.empq, 'plato', 'platos')}:<br>${falt.map(([x, m]) => `${esc(x.n)}: faltan ${dec(m[2])}`).join('<br>')}</div></div>` : ''}
       <div class="list">${Object.entries(CATS).map(([k, [t, i, add]]) => {
         let L = S.it.filter(x => x.cat === k && active(S, x)); const all = L.length;
@@ -331,6 +415,9 @@ const V = {
   cocina(c) {
     const p = plan(S, c), t = S.tim;
     return `<header><h1>Cocina</h1><p class="mut" style="margin-top:4px">${c.total ? `Tiempos para ${pl(c.total, 'plato', 'platos')}` : 'Aún no hay pedidos: tiempos de muestra para 10 platos'}</p></header>
+      <section class="sec"><h2>Menú</h2>${S.menu.some(x => !x.gs) ? `<div class="note fa">${ic('book')}<div class="grow"><b>¿Quieres que te diga cómo hacer cada plato?</b> Te doy cantidades, medidas, tiempos y pasos.<button class="btn" style="margin-top:12px" data-a="guiasSi">Sí, dime</button><button class="btn" style="margin-top:8px" data-a="guiasNo">No, gracias</button></div></div>` : ''}
+        ${S.menu.map(x => `<div class="card sec" style="padding:14px 18px"><div class="row"><div class="grow wrap"><h3>${esc(x.n)}</h3><p class="mut sm">Preparar ${dec(x.prep)} min cada 10 platos · Cocinar ${dec(x.coc)} min${x.ant ? ' · Un día antes' : x.frio ? ' · Se sirve frío' : ''}</p></div><button class="ib" data-a="menu" data-i="${x.id}" aria-label="Editar ${esc(x.n)}">${ic('edit')}</button></div>${x.ex ? `<div>${exT('menu', x.id, x)}</div>` : ''}${x.gs ? `<button class="btn" data-a="guia" data-i="${x.id}">${ic('book')}${x.gs === 'si' && x.g ? 'Ver indicaciones y cantidades' : 'Pedir indicaciones'}</button>` : ''}</div>`).join('') || '<p class="empty card">Dime qué vas a cocinar.</p>'}
+        <button class="btn pri" data-a="menuNuevo">${ic('plus')}Decir qué voy a preparar</button><p class="mut sm">Los tiempos cuentan con que los platos se cocinan a la vez (horno y estufa).</p></section>
       <section class="card sec"><div class="two">${fld('Sale a la clínica', inp('sale', S.sale, 'type="time" required'))}${fld('Envío (min)', inp('envMin', S.envMin, 'inputmode="numeric" data-k="int"'))}</div>
         <div class="row between"><span class="b">Personas cocinando</span>${stp('pers', '', S.pers, 1, 'personas')}</div></section>
       <section class="hero"><p>Empieza a preparar a las</p><p class="big" style="font-size:38px" id="kIni">${hora(p.ini)}</p><div class="eq"><div class="line"><span>Preparar y picar</span><span>${dura(p.prep)}</span></div><div class="line"><span>Cocinar</span><span>${dura(p.cook)}</span></div><div class="line"><span>Empacar</span><span>${dura(p.arm)}</span></div><div class="line"><span>Total hasta la salida</span><span>${dura(p.tot)}</span></div></div></section>
@@ -340,9 +427,8 @@ const V = {
           : `<div class="row between"><span class="b">Minutos</span>${stp('tDur', '', t.dur, 1, 'los minutos')}</div><div class="pills">${[5, 10, 15, 30, 60].map(m => `<button class="pill" data-a="tSet" data-i="${m}" aria-pressed="${t.dur === m}">${m}</button>`).join('')}</div><button class="btn pri" data-a="tToggle">${ic('clock')}Iniciar</button>`}
         <p class="mut sm">Deja la app abierta: con la pantalla bloqueada no puede sonar.</p></section>
       <section class="sec"><div><h2>Paso a paso</h2><p class="mut">${p.hechos} de ${p.keys.length} pasos listos</p></div>${bar(p.hechos, p.keys.length, 'Pasos listos')}
-        ${p.st.map((e, i) => `<div class="card stage"><div><p class="mut sm">Etapa ${i + 1}</p><h3>${e.t}</h3><p class="hr">${e.h}</p><p class="mut sm">${e.d}</p></div>${e.k.map(([k, a, b, m]) => `<div class="stepk row" style="gap:4px"><div class="grow">${ck('paso', k, S.chk[k], esc(a), b ? `<span class="mut sm" style="display:block">${esc(b)}</span>` : '')}</div>${m ? `<button class="ib" data-a="tPaso" data-i="${k.slice(2)}" aria-label="Poner temporizador de ${m} minutos">${ic('clock')}</button>` : ''}</div>`).join('')}</div>`).join('')}
-        <button class="btn" data-a="pasosCero">Desmarcar todos los pasos</button></section>
-      <section class="sec"><h2>Menú</h2><p class="mut sm">Los tiempos cuentan con que los platos se cocinan a la vez (horno y estufa).</p>${S.menu.map(x => `<button class="card row" style="text-align:left;width:100%" data-a="menu" data-i="${x.id}"><span class="grow wrap"><b>${esc(x.n)}</b><span class="mut sm" style="display:block">Preparar ${dec(x.prep)} min · Cocinar ${dec(x.coc)} min${x.frio ? ' · Se sirve frío' : ''}</span></span>${ic('edit')}</button>`).join('') || '<p class="empty card">Agrega lo que vas a cocinar.</p>'}<button class="btn" data-a="nuevoMenu">${ic('plus')}Agregar al menú</button></section>`;
+        ${p.st.map((e, i) => `<div class="card stage"><div><p class="mut sm">Etapa ${i + 1}</p><h3>${e.t}</h3><p class="hr">${e.h}</p><p class="mut sm">${e.d}</p></div>${e.k.map(([k, a, b, m, x]) => `<div class="stepk row" style="gap:4px"><div class="grow">${ck('paso', k, S.chk[k], esc(a), b ? `<span class="mut sm" style="display:block">${esc(b)}</span>` : '')}</div>${x && x.gs === 'si' && x.g ? `<button class="ib" data-a="guia" data-i="${x.id}" aria-label="Ver indicaciones de ${esc(x.n)}">${ic('book')}</button>` : ''}${m ? `<button class="ib" data-a="tPaso" data-i="${k.slice(2)}" aria-label="Poner temporizador de ${m} minutos">${ic('clock')}</button>` : ''}</div>`).join('')}</div>`).join('')}
+        <button class="btn" data-a="pasosCero">Desmarcar todos los pasos</button></section>`;
   },
   ajustes(c) {
     return `<h1>Ajustes</h1>
@@ -360,15 +446,17 @@ function orders(c) {
   const q = U.q.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), L = S.ped.filter(x => (U.fil === 'todos' || (U.fil === 'pagar' ? x.c !== 'familia' && !x.pago : x.c === U.fil)) && (!q || x.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q)));
   if (!L.length) return `<p class="empty card">${q ? 'No hay pedidos con ese nombre.' : U.fil === 'pagar' ? 'Nadie debe nada.' : 'Todavía no hay pedidos aquí.'}</p>`;
   return L.map(x => { const fam = x.c === 'familia'; return `<article class="card ord"><div class="row" style="align-items:flex-start"><div class="grow wrap"><h3>${esc(x.n)}</h3><div style="margin-top:6px"><span class="tag" style="background:var(--bg)">${ic(CH[x.c][1])}${CH[x.c][0]}</span></div></div><button class="ib" style="margin:-8px -8px 0 0" data-a="ped" data-i="${x.id}" aria-label="Editar ${esc(x.n)}">${ic('edit')}</button></div>
-    ${x.nota ? `<p class="wrap">${esc(x.nota)}</p>` : ''}
+    ${x.nota ? `<p class="wrap">${esc(x.nota)}</p>` : ''}${x.ex ? `<div>${exT('ped', x.id, x)}</div>` : ''}
     <div class="row between"><div><b style="font-size:20px" class="num">${fam ? 'No se cobra' : cop(x.q * c.price(x))}</b></div>${stp('cant', x.id, x.q, fam ? 0 : 1, x.n)}</div>
     ${fam ? `<div>${ck('empq', x.id, x.emp, '<span style="text-decoration:none">¿Usa empaque/desechables?</span>').replace('class="t"', 'class="u"')}</div><div class="row" style="gap:8px"><span class="tag fa">${ic('heart')}Cortesía familia</span></div>`
       : `<div class="row" style="gap:8px"><button class="st ${x.pago ? 'ok' : 'wa'}" data-a="pago" data-i="${x.id}" aria-pressed="${x.pago}">${ic(x.pago ? 'check' : 'cash')}${x.pago ? 'Pagado' : 'Por pagar'}</button><button class="st ${x.ent ? 'ok' : 'no'}" data-a="ent" data-i="${x.id}" aria-pressed="${x.ent}">${ic(x.ent ? 'check' : 'box')}${x.ent ? 'Entregado' : 'Sin entregar'}</button></div>`}</article>`; }).join('');
 }
+const hasEx = () => [S.ped, S.it, S.menu].some(a => a.some(x => x.ex));
+function guideLine(x) { const k = need(x); if (!k) return ''; const w = k[1] === 'cda' || k[1] === 'diente' ? `Se usan ${amount(...k)}` : !x.auto || x.ok ? `La guía pide ${amount(...k)}` : 'Cantidad según la guía'; return `<span class="mut">${w}</span>`; }
 function itemRow(x, c) {
   const m = x.cat === 'emp' ? packMsg(x, c.empq) : null, done = shop(x) ? 'Ya lo compré' : 'Ya lo pagué';
   return `<div class="item"><div class="row" style="gap:4px"><div class="grow">${ck('ok', x.id, x.ok, esc(x.n), `<span class="mut sm num" style="display:block">${shop(x) && x.q ? `${dec(x.q)} ${x.u} · ` : ''}${x.p ? cop(x.p) : 'Sin precio'}</span>`)}</div><button class="ib" data-a="it" data-i="${x.id}" aria-label="Editar ${esc(x.n)}">${ic('edit')}</button></div>
-    <div class="sub">${x.nota ? `<span class="wrap">${esc(x.nota)}</span>` : ''}${m ? `<span class="tag ${m[0]}" style="align-items:flex-start">${ic(m[0] === 'ok' ? 'check' : m[0] === 'ba' ? 'alert' : 'cart')}<span>${m[1]}</span></span>` : ''}${x.ok ? `<span class="tag ok">${ic('check')}${done}</span>` : m && m[0] === 'wa' ? '' : `<span class="tag wa">${ic(shop(x) ? 'cart' : 'cash')}${shop(x) ? 'Por comprar' : 'Por pagar'}</span>`}</div></div>`;
+    <div class="sub">${exT('it', x.id, x)}${guideLine(x)}${x.nota ? `<span class="wrap">${esc(x.nota)}</span>` : ''}${m ? `<span class="tag ${m[0]}" style="align-items:flex-start">${ic(m[0] === 'ok' ? 'check' : m[0] === 'ba' ? 'alert' : 'cart')}<span>${m[1]}</span></span>` : ''}${x.ok ? `<span class="tag ok">${ic('check')}${done}</span>` : m && m[0] === 'wa' ? '' : `<span class="tag wa">${ic(shop(x) ? 'cart' : 'cash')}${shop(x) ? 'Por comprar' : 'Por pagar'}</span>`}</div></div>`;
 }
 
 /* ===================== Pintar ===================== */
@@ -383,6 +471,7 @@ function render(top) {
 }
 const done = () => { save(); render(); };
 let tt; function toast(m, undo) {
+  ($('dlg').open ? $('dlg') : document.body).append($('toast'));   // dentro de la hoja abierta para que se vea encima
   $('toast').innerHTML = `<span class="wrap">${esc(m)}</span>${undo ? '<button>Deshacer</button>' : ''}`; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, undo ? 6000 : 3000);
   if (undo) $('toast').querySelector('button').onclick = () => { undo(); $('toast').hidden = true; done(); };
 }
@@ -391,7 +480,7 @@ let tt; function toast(m, undo) {
 let D = null;                                                // { o: objeto en edición, arr: lista, nuevo }
 function sheet(html) { $('sheet').innerHTML = html; if (!$('dlg').open) $('dlg').showModal(); $('sheet').scrollTop = 0; }
 const head = t => `<div class="row"><h2 class="grow" id="dlgT">${t}</h2><button class="ib" data-a="cerrar" aria-label="Cerrar">${ic('x')}</button></div>`;
-const foot = () => `${D.nuevo ? '' : `<button class="btn bad" data-a="borrar">${ic('trash')}Eliminar</button>`}<button class="btn pri" data-a="listo">${D.nuevo ? 'Agregar' : 'Listo'}</button>`;
+const foot = () => `${D.nuevo ? '' : `<button class="btn bad" data-a="borrar">${ic('trash')}Eliminar</button>`}${D.nuevo && D.t === 'it' ? `<button class="btn" data-a="otro">${ic('plus')}Agregar y poner otro</button>` : ''}<button class="btn pri" data-a="listo">${D.nuevo ? 'Agregar' : 'Listo'}</button>`;
 const seg = (p, v, opts) => `<div class="pills" role="group">${opts.map(([k, t]) => `<button class="pill" data-a="seg" data-p="${p}" data-i="${k}" aria-pressed="${v === k}">${t}</button>`).join('')}</div>`;
 function form() {
   const o = D.o;
@@ -404,18 +493,55 @@ function form() {
     mny(s ? 'Precio total (no por unidad)' : 'Cuánto cuesta', '@p', o.p) + (o.cat === 'emp' ? fld('¿Cuántos lleva cada plato?', inp('@pp', o.pp ? dec(o.pp) : '', 'inputmode="decimal" data-k="dec" placeholder="0 = no avisar"')) : '') +
     fld('Nota', inp('@nota', o.nota, 'maxlength="200" autocomplete="off"')) + `<div>${sw('@ok', o.ok, s ? 'Ya lo compré' : 'Ya lo pagué')}${o.cat === 'emp' ? sw('@beb', o.beb, 'Solo si hay bebida') : ''}</div>` + foot()); }
   if (D.t === 'menu') sheet(head(D.nuevo ? 'Agregar al menú' : 'Editar del menú') + fld('Nombre', inp('@n', o.n, 'maxlength="80" id="nom" autocomplete="off"')) + fld('Minutos para preparar y picar 10 platos', inp('@prep', o.prep || '', 'inputmode="numeric" data-k="int" placeholder="0"')) +
-    `<div class="two" style="align-items:end">${fld('Minutos de cocción', inp('@coc', o.coc || '', 'inputmode="numeric" data-k="int" placeholder="0"'))}${fld('Platos por tanda', inp('@cap', o.cap, 'inputmode="numeric" data-k="int"'))}</div><p class="mut sm">Una tanda es lo que cabe de una vez en la olla o el horno.</p>` + `<div>${sw('@frio', o.frio, 'Se sirve frío', 'Se cocina antes para que enfríe 1 hora')}</div>` + foot());
+    `<div class="two" style="align-items:end">${fld('Minutos de cocción', inp('@coc', o.coc || '', 'inputmode="numeric" data-k="int" placeholder="0"'))}${fld('Platos por tanda', inp('@cap', o.cap, 'inputmode="numeric" data-k="int"'))}</div><p class="mut sm">Una tanda es lo que cabe de una vez en la olla o el horno.</p>` + `<div>${sw('@frio', o.frio, 'Se sirve frío', 'Se cocina antes para que enfríe 1 hora')}${sw('@ant', o.ant, 'Se hace un día antes')}</div>` + foot());
 }
 function open(t, arr, o, nuevo) { D = { t, arr, o, nuevo }; form(); if (nuevo) $('nom')?.focus(); }
-function closeSheet() { D = null; if ($('dlg').open) $('dlg').close(); }
+function closeSheet() { D = null; if ($('dlg').open) { $('dlg').close(); if ($('dlg').contains($('toast'))) document.body.append($('toast')); } }
 function commit() {
   if (!D) return true; const o = D.o; o.n = o.n.trim();
-  if (!o.n) { if (D.nuevo) return false; o.n = 'Sin nombre'; }
+  if (!o.n) { if (D.nuevo) return false; o.n = 'Sin nombre'; } if (D.tocado) o.ex = false;
   if (D.t === 'menu') o.cap = Math.max(1, o.cap); if (o.c && o.c !== 'familia') o.q = Math.max(1, o.q); if (o.c === 'familia') { o.pago = o.ent = false; }
   if (D.nuevo) { D.arr.push(o); if (D.t === 'it') U.open[o.cat] = true; if (D.t === 'ped' && U.tab === 'pedidos' && U.fil !== 'todos' && U.fil !== o.c) U.fil = 'todos'; }
   return true;
 }
 const ask = (t, p, btn, fn) => { D = null; sheet(head(t) + `<p>${p}</p><button class="btn bad" data-a="si">${btn}</button><button class="btn" data-a="cerrar">Cancelar</button>`); ask.fn = fn; };
+
+/* ===================== Asistente del menú y guías ===================== */
+const nP = () => S.ped.reduce((t, x) => t + x.q, 0) || 10;
+let W = null;
+function wizard() { D = null; W = W || { txt: '' };
+  sheet(head('¿Qué vas a preparar?') + `<label class="f"><span>Escribe un plato o varios, separados por comas</span><textarea id="wz" rows="3" placeholder="Ej. pernil, arroz con coco, ensalada de papa, natilla">${esc(W.txt)}</textarea></label>
+    <div><p class="b sm" style="margin-bottom:8px">O toca los que quieras</p><div class="pills">${Object.values(REC).map(x => `<button class="pill" data-a="wzAdd" data-i="${esc(x.n)}">${esc(x.n)}</button>`).join('')}</div></div>
+    <button class="btn pri" data-a="wzSeguir" style="position:sticky;bottom:0;box-shadow:0 30px 0 12px var(--bg)">Seguir</button>`); }
+const names = t => [...new Map(t.split(/[,;\n+]+/).map(x => x.trim().slice(0, 80)).filter(Boolean).map(x => [plain(x), x[0].toUpperCase() + x.slice(1)])).values()];
+function wizAsk() { const ex = S.menu.filter(x => x.ex).length, L = W.L; if (W.quitar == null) W.quitar = true;
+  sheet(head('¿Quieres que te diga cómo hacerlo?') + `<p class="wrap"><b>${L.map(esc).join(', ')}</b></p><p>Te digo las cantidades y medidas para ${pl(nP(), 'plato', 'platos')}, cuánto se demora y los pasos de cada cosa.</p>
+    ${ex ? `<button class="sw" role="switch" aria-checked="${W.quitar}" data-a="wzQuitar"><span class="grow">Quitar el menú de ejemplo<small>${S.menu.filter(x => x.ex).map(x => esc(x.n)).join(', ')}</small></span><span class="k"></span></button>` : ''}
+    <button class="btn pri" data-a="wzFin" data-i="si">Sí, dime</button><button class="btn" data-a="wzFin" data-i="no">No, yo sé cómo</button>`); }
+/* Usa la guía en un plato: pone sus tiempos y lo deja marcado */
+function useRec(o, k) { const r = REC[k]; Object.assign(o, { g: k, gs: 'si', prep: r.pr, coc: r.co, cap: r.cap, frio: !!r.frio, ant: !!r.ant }); }
+function results(L) { D = null; const ok = L.filter(x => x.g), no = L.filter(x => !x.g);
+  sheet(head('Tus indicaciones') + (ok.length ? `<p>Todo está calculado para ${pl(nP(), 'plato', 'platos')} y se ajusta solo si cambian los pedidos.</p><div class="sec">${ok.map(x => `<button class="btn" style="justify-content:flex-start;text-align:left" data-a="guia" data-i="${x.id}">${ic('book')}<span class="grow wrap">${esc(x.n)}</span></button>`).join('')}</div>${listBtn(ok)}` : '') +
+    (no.length ? `<div class="note wa">${ic('alert')}<div class="grow"><b>No tengo guía para:</b> ${no.map(x => esc(x.n)).join(', ')}.<br>Toca el plato para ver qué puedes hacer.</div></div><div class="sec">${no.map(x => `<button class="btn" data-a="guia" data-i="${x.id}">${esc(x.n)}</button>`).join('')}</div>` : '') + '<button class="btn" data-a="cerrar">Listo</button>'); }
+const inList = L => L.every(x => REC[x.g].ing.every(([n]) => S.it.some(i => i.src && i.src[x.id] && plain(i.n) === plain(n))));
+function listBtn(L) { if (inList(L)) return `<p class="note ok">${ic('check')}<span>Estos ingredientes ya están en tu lista de compras.</span></p>`; const ex = S.it.some(x => x.cat === 'ing' && x.ex);
+  return `<div class="card sec"><p class="b">¿Pongo estos ingredientes en tu lista de compras?</p>${ex ? '<button class="sw" role="switch" aria-checked="true" id="qx" data-a="tog"><span class="grow">Quitar los ingredientes de ejemplo</span><span class="k"></span></button>' : ''}<button class="btn pri" data-a="aLista" data-i="${L.map(x => x.id).join(' ')}">${ic('cart')}Sí, ponerlos</button></div>`; }
+function guide(o) { D = null; const r = o.gs === 'si' && REC[o.g];
+  if (!r) { const k = findRec(o.n); if (k) { useRec(o, k); save(); render(); return guide(o); }
+    return sheet(head(esc(o.n)) + `<p>No tengo una guía para este plato. Puedes usar una parecida o copiar la pregunta y pegarla en Claude, ChatGPT o Gemini.</p><button class="btn pri" data-a="preg" data-i="${o.id}">${ic('copy')}Copiar la pregunta</button>${pick(o)}`); }
+  const n = nP(), f = n / 10, mine = S.it.filter(x => x.d === o.id);
+  sheet(head(esc(o.n)) + `<p class="mut">Guía de ${r.n.toLowerCase()} para <b style="color:var(--tx)">${pl(n, 'plato', 'platos')}</b></p>
+    <div class="card"><div class="line"><span>Preparar</span><span>${dura(c5(r.pr * f))}</span></div>${r.co ? `<div class="line" style="margin-top:6px"><span>Cocinar</span><span>${dura(r.co * Math.ceil(n / o.cap))}${n > o.cap ? ` en ${Math.ceil(n / o.cap)} tandas` : ''}</span></div>` : ''}</div>
+    <div><h2 style="margin-bottom:4px">Cantidades</h2><ul class="ings">${r.ing.map(([a, q, u]) => `<li><span>${a}</span><span>${amount(q * f, u)}</span></li>`).join('')}${mine.map(x => `<li><span class="wrap">${esc(x.n)} (tuyo)</span><span>${dec(x.q)} ${x.u}</span></li>`).join('')}</ul><p class="mut sm" style="margin-top:8px">1 libra = 500 g. Son medidas aproximadas: prueba y ajusta a tu sazón.</p></div>
+    <button class="btn" data-a="nuevoIt" data-i="ing" data-d="${o.id}">${ic('plus')}Agregar otro ingrediente</button>${listBtn([o])}
+    <div><h2 style="margin-bottom:10px">Pasos</h2><ol class="pasos">${r.pasos.map(x => `<li>${x}</li>`).join('')}</ol></div><p class="note wa">${ic('alert')}<span>${r.tip}</span></p>${pick(o)}<button class="btn" data-a="noGuia" data-i="${o.id}">No quiero indicaciones de este plato</button><button class="btn pri" data-a="cerrar">Listo</button>`); }
+const pick = o => `<label class="f"><span>Usar otra guía</span><select id="pk" data-i="${o.id}"><option value="">Elegir…</option>${Object.entries(REC).map(([k, r]) => `<option value="${k}"${k === o.g ? ' selected' : ''}>${r.n}</option>`).join('')}</select></label>`;
+function toList(ids) { if ($('qx')?.getAttribute('aria-checked') === 'true') S.it = S.it.filter(x => !(x.cat === 'ing' && x.ex)); let kept = 0;
+  for (const o of S.menu.filter(x => ids.includes(x.id) && x.g)) for (const [n, q, u] of REC[o.g].ing) {
+    let x = S.it.find(i => i.cat === 'ing' && plain(i.n) === plain(n)); if (!x) { x = { id: uid(), cat: 'ing', n, q: 0, u: 'und', p: 0, ok: false, pp: 0, beb: false, nota: '', ex: false, auto: true, src: null, d: '' }; S.it.push(x); } else if (!x.src) { if (x.q) kept++; else x.auto = true; }
+    x.src = { ...x.src, [o.id]: [q, u] }; }
+  U.open.ing = true; closeSheet(); go('gastos'); toast(kept ? `Lista actualizada. No cambié ${pl(kept, 'cosa que ya tenías', 'cosas que ya tenías')}` : 'Ingredientes agregados a la lista'); save(); render(); }
+document.addEventListener('change', e => { if (e.target.id !== 'pk' || !e.target.value) return; const o = by(S.menu, e.target.dataset.i); if (S.it.some(x => x.src?.[o.id])) S.it.forEach(x => { if (x.src?.[o.id]) delete x.src[o.id]; }); useRec(o, e.target.value); save(); render(); guide(o); });
 
 /* ===================== Temporizador ===================== */
 let actx, lock, beeps = 0;
@@ -457,28 +583,35 @@ addEventListener('beforeprint', printView);
 /* ===================== Acciones ===================== */
 const by = (a, i) => a.find(x => x.id === i), del = (arr, o, name) => { const i = arr.indexOf(o); arr.splice(i, 1); closeSheet(); done(); toast(`${name} eliminado`, () => arr.splice(i, 0, o)); };
 const go = (t, top = true) => { U.tab = t; recent.clear(); render(top); tick(); };
-const put = (p, v) => { if (p[0] === '@') D.o[p.slice(1)] = v; else S[p] = v; save(); };
+const put = (p, v) => { if (p[0] === '@') { D.o[p.slice(1)] = v; D.tocado = true; if (p === '@q' || p === '@u') D.o.auto = false; } else S[p] = v; save(); };
 const A = {
+  cambiar: () => { D = null; const n = a => a.filter(x => x.ex).length, b = (t, k, a) => a ? `<button class="btn" style="justify-content:space-between;text-align:left" data-a="irEx" data-i="${t}"><span>${k}</span><span class="mut" style="font-weight:400;white-space:nowrap">${a} de ejemplo</span></button>` : ''; sheet(head('¿Qué quieres cambiar?') + `<p>Toca una parte para ir a editarla. Lo que cambies deja de ser ejemplo.</p>${b('pedidos', 'Pedidos', n(S.ped))}${b('gastos', 'Ingredientes y compras', n(S.it))}${b('cocina', 'Menú', n(S.menu))}<button class="btn" data-a="irEx" data-i="ajustes">Precios y familia</button><button class="btn bad" data-a="limpiar">${ic('trash')}Borrar los ejemplos</button>`); },
+  irEx: t => { closeSheet(); U.fil = 'todos'; U.q = ''; U.falta = false; go(t.i); }, menuNuevo: () => { W = { txt: '' }; wizard(); $('wz').focus(); }, wzAdd: t => { const e = $('wz'), L = names(e.value); if (!L.some(x => plain(x) === plain(t.i))) L.push(t.i); e.value = L.join(', '); W.txt = e.value; },
+  wzSeguir: () => { W.L = names($('wz').value).slice(0, 20); W.txt = $('wz').value; if (!W.L.length) { toast('Escribe al menos un plato'); $('wz').focus(); return; } wizAsk(); }, wzQuitar: (t, el) => { W.quitar = !W.quitar; el.setAttribute('aria-checked', W.quitar); }, tog: (t, el) => el.setAttribute('aria-checked', el.getAttribute('aria-checked') !== 'true'),
+  wzFin: t => { if (W.quitar) S.menu = S.menu.filter(x => !x.ex); const N = W.L.map((n, i) => { const o = { id: uid() + i, n, prep: 10, coc: 30, cap: 25, frio: false, ant: false, g: '', gs: t.i, ex: false }, k = findRec(n); if (k) { useRec(o, k); o.gs = t.i; if (t.i === 'no') o.g = ''; } return o; }); S.menu.push(...N); W = null; save(); U.tab = 'cocina'; render(true); if (t.i === 'si') results(N); else { closeSheet(); toast('Menú guardado'); } },
+  guiasSi: () => { const L = S.menu.filter(x => !x.gs); L.forEach(x => { const k = findRec(x.n); if (k) useRec(x, k); else x.gs = 'si'; }); done(); results(L); }, guiasNo: () => { S.menu.forEach(x => { x.gs = x.gs || 'no'; }); done(); }, guia: t => { closeSheet(); guide(by(S.menu, t.i)); },
+  noGuia: t => { const o = by(S.menu, t.i); o.gs = 'no'; o.g = ''; closeSheet(); done(); }, aLista: t => toList(t.i.split(' ')), preg: async t => { const o = by(S.menu, t.i); toast(await copyTx(`Voy a preparar ${o.n} para ${nP()} platos en una cena navideña en Colombia. Dime los ingredientes con cantidades y medidas (libras de 500 g, gramos, cucharadas), los pasos y cuánto se demora preparar y cocinar.`) ? 'Pregunta copiada' : 'No se pudo copiar'); },
+  otro: () => { const cat = D.o.cat, d = D.o.d; if (!commit()) { toast('Escribe un nombre'); $('nom').focus(); return; } const n = D.o.n; save(); A.nuevoIt({ i: cat, d }); toast(`${n} agregado`); },
   tab: t => go(t.i), goTimer: () => { go('cocina'); $('timer').scrollIntoView({ block: 'center' }); },
   sw: (t, el) => { const v = el.getAttribute('aria-checked') !== 'true'; put(t.p, v); if (t.p[0] === '@') el.setAttribute('aria-checked', v); else render(); },
   verPagar: () => { U.fil = 'pagar'; U.q = ''; go('pedidos'); }, verCompras: () => { U.falta = true; go('gastos'); },
   evento: () => { D = null; sheet(head('Evento') + fld('Nombre', inp('ev', S.ev, 'maxlength="60"')) + fld('Fecha', inp('fecha', S.fecha, 'type="date" required')) + fld('Hora de salida a la clínica', inp('sale', S.sale, 'type="time" required')) + '<button class="btn pri" data-a="listo">Listo</button>'); },
-  fil: t => { U.fil = t.i; render(); }, cant: t => { const o = by(S.ped, t.i); o.q = Math.max(o.c === 'familia' ? 0 : 1, o.q + +t.d); done(); },
-  pago: t => { const o = by(S.ped, t.i); o.pago = !o.pago; done(); toast(o.pago ? `${o.n}: pagado` : `${o.n}: por pagar`); }, ent: t => { const o = by(S.ped, t.i); o.ent = !o.ent; done(); }, empq: t => { const o = by(S.ped, t.i); o.emp = !o.emp; done(); },
+  fil: t => { U.fil = t.i; render(); }, cant: t => { const o = by(S.ped, t.i); o.q = Math.max(o.c === 'familia' ? 0 : 1, o.q + +t.d); o.ex = false; done(); },
+  pago: t => { const o = by(S.ped, t.i); o.ex = false; o.pago = !o.pago; done(); toast(o.pago ? `${o.n}: pagado` : `${o.n}: por pagar`); }, ent: t => { const o = by(S.ped, t.i); o.ex = false; o.ent = !o.ent; done(); }, empq: t => { const o = by(S.ped, t.i); o.emp = !o.emp; done(); },
   ped: t => open('ped', S.ped, by(S.ped, t.i)), nuevoPed: t => open('ped', S.ped, { id: uid(), n: '', c: t.i, q: 1, nota: '', pago: false, ent: false, emp: t.i !== 'familia' }, true),
-  it: t => open('it', S.it, by(S.it, t.i)), nuevoIt: t => open('it', S.it, { id: uid(), cat: t.i, n: '', q: 1, u: 'und', p: 0, ok: false, pp: t.i === 'emp' ? 1 : 0, beb: false, nota: '' }, true),
-  menu: t => open('menu', S.menu, by(S.menu, t.i)), nuevoMenu: () => open('menu', S.menu, { id: uid(), n: '', prep: 10, coc: 30, cap: 25, frio: false }, true),
-  seg: t => { const o = D.o; o[t.p] = t.i; if (t.p === 'c') { o.emp = t.i !== 'familia'; if (t.i !== 'familia') o.q = Math.max(1, o.q); } if (!D.nuevo) save(); form(); }, dq: t => { D.o.q = Math.max(D.o.c === 'familia' ? 0 : 1, D.o.q + +t.d); if (!D.nuevo) save(); const y = $('sheet').scrollTop; form(); $('sheet').scrollTop = y; },
+  it: t => open('it', S.it, by(S.it, t.i)), nuevoIt: t => open('it', S.it, { id: uid(), cat: t.i, n: '', q: 1, u: 'und', p: 0, ok: false, pp: t.i === 'emp' ? 1 : 0, beb: false, nota: '', d: t.d || '' }, true),
+  menu: t => open('menu', S.menu, by(S.menu, t.i)),
+  seg: t => { const o = D.o; D.tocado = true; o[t.p] = t.i; if (t.p === 'c') { o.emp = t.i !== 'familia'; if (t.i !== 'familia') o.q = Math.max(1, o.q); } if (!D.nuevo) save(); form(); }, dq: t => { D.tocado = true; D.o.q = Math.max(D.o.c === 'familia' ? 0 : 1, D.o.q + +t.d); if (!D.nuevo) save(); const y = $('sheet').scrollTop; form(); $('sheet').scrollTop = y; },
   listo: () => { if (!commit()) { toast('Escribe un nombre'); $('nom').focus(); return; } closeSheet(); done(); }, cerrar: () => { if (D && !D.nuevo) commit(); closeSheet(); done(); },
-  borrar: () => del(D.arr, D.o, D.o.n || 'Elemento'), si: () => { const f = ask.fn; closeSheet(); f(); },
-  ok: t => { const o = by(S.it, t.i); o.ok = !o.ok; if (U.falta) recent.add(o.id); done(); }, soloFalta: () => { U.falta = !U.falta; recent.clear(); render(true); }, envio: t => { S.envMama = t.i === '1'; done(); },
+  borrar: () => { if (D.t !== 'menu') return del(D.arr, D.o, D.o.n || 'Elemento'); const m = [...S.menu], it = S.it.map(x => ({ ...x })), n = D.o.n; S.menu = S.menu.filter(x => x !== D.o); closeSheet(); done(); toast(`${n} eliminado`, () => { S.menu = m; S.it = it; }); }, si: () => { const f = ask.fn; closeSheet(); f(); },
+  ok: t => { const o = by(S.it, t.i); o.ex = false; o.ok = !o.ok; if (U.falta) recent.add(o.id); done(); }, soloFalta: () => { U.falta = !U.falta; recent.clear(); render(true); }, envio: t => { S.envMama = t.i === '1'; done(); },
   pers: t => { S.pers = Math.min(20, Math.max(1, S.pers + +t.d)); done(); }, paso: t => { if (S.chk[t.i]) delete S.chk[t.i]; else S.chk[t.i] = 1; done(); }, pasosCero: () => { const b = S.chk; S.chk = {}; done(); toast('Pasos desmarcados', () => S.chk = b); },
   snd: () => { S.snd = !S.snd; done(); if (S.snd) { audio(); beep(); } }, tDur: t => { S.tim.dur = Math.min(600, Math.max(1, S.tim.dur + +t.d)); S.tim.n = ''; done(); }, tSet: t => { S.tim.dur = +t.i; S.tim.n = ''; done(); }, tReset: () => { S.tim.end = S.tim.left = 0; S.tim.n = ''; wake(false); done(); },
   tToggle: () => { audio(); if (S.tim.end) { S.tim.left = tms(); S.tim.end = 0; wake(false); } else { S.tim.end = Date.now() + tms(); S.tim.left = 0; wake(true); } done(); },
   tPaso: t => { const o = by(S.menu, t.i); if (S.tim.end || S.tim.left) { toast('Ya hay un temporizador en marcha'); return; } S.tim.dur = Math.max(1, o.coc); S.tim.n = o.n; audio(); S.tim.end = Date.now() + S.tim.dur * 6e4; wake(true); done(); toast(`${o.n}: ${dura(o.coc)} en marcha`); $('timer').scrollIntoView({ block: 'center' }); },
-  mios: () => { S.demo = false; done(); }, pal: t => { S.pal = t.i; done(); }, copiar: async () => toast(await copyTx(resumen()) ? 'Resumen copiado. Pégalo en WhatsApp' : 'No se pudo copiar'), wa: () => window.open('https://wa.me/?text=' + encodeURIComponent(resumen()), '_blank', 'noopener'), print: () => { printView(); window.print(); }, bajar, subir: () => $('file').click(),
+  mios: () => { S.demo = false; [S.ped, S.it, S.menu].forEach(a => a.forEach(x => x.ex = false)); done(); }, pal: t => { S.pal = t.i; done(); }, copiar: async () => toast(await copyTx(resumen()) ? 'Resumen copiado. Pégalo en WhatsApp' : 'No se pudo copiar'), wa: () => window.open('https://wa.me/?text=' + encodeURIComponent(resumen()), '_blank', 'noopener'), print: () => { printView(); window.print(); }, bajar, subir: () => $('file').click(),
   limpiar: () => ask('¿Empezar en limpio?', 'Se borran los pedidos, los precios y cantidades de las compras y los pasos marcados. Se quedan la familia, el menú, los nombres de la lista y tus precios por plato.', 'Sí, borrar', () => {
-    const b = S; S = { ...S, demo: false, ped: S.ped.filter(x => x.c === 'familia').map(x => ({ ...x, q: 1, emp: false, nota: '' })), it: S.it.map(x => ({ ...x, q: 0, p: 0, ok: false, nota: '' })), chk: {} }; save(); render(true); toast('Listo, empezamos en limpio', () => S = b); })
+    const b = S; S = { ...S, demo: false, ped: S.ped.filter(x => x.c === 'familia').map(x => ({ ...x, q: 1, emp: false, nota: '' })), it: S.it.map(x => ({ ...x, q: 0, p: 0, ok: false, nota: '' })), chk: {} }; S.it.forEach(x => { x.ex = x.auto = false; x.src = null; }); save(); render(true); toast('Listo, empezamos en limpio', () => S = b); })
 };
 document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el && !el.disabled) A[el.dataset.a](el.dataset, el); });
 document.addEventListener('click', e => { const s = e.target.closest('details.cat>summary'); if (s) { const d = s.parentNode; U.open[d.dataset.c] = !d.open; } });
@@ -497,7 +630,7 @@ document.addEventListener('change', e => {
 });
 $('dlg').addEventListener('cancel', e => { e.preventDefault(); A.cerrar(); });
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) { if (D?.nuevo && D.o.n.trim()) A.listo(); else A.cerrar(); } });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input[data-b]')) e.target.blur(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input[data-b],#nom')) e.target.blur(); });
 
 render(); tick();
 navigator.storage?.persist?.().catch(() => {});
@@ -506,7 +639,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {});
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !once && !$('dlg').open) { once = true; location.reload(); } });
 }
-window.__cena = { calc, seed, norm, plan, get S() { return S; } };
+window.__cena = { calc, seed, norm, plan, REC, findRec, amount, buy, get S() { return S; } };
 }
 </script>
 </body>

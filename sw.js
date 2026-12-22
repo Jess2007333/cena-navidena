@@ -1,7 +1,7 @@
 /* Para publicar una versión nueva basta con cambiar VERSION.
    Primero intenta internet y, si no hay o tarda, usa la copia guardada:
    así el celular nunca se queda pegado en una versión vieja. */
-const VERSION = '1';
+const VERSION = '2';
 const PREFIX = 'cena-navidena-';          // el dominio lo comparten otras apps: solo se tocan estas cachés
 const CACHE = PREFIX + VERSION;
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
